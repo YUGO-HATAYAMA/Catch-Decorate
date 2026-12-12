@@ -67417,11 +67417,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatchAndDecorate.WhiskLaunchController
   maxDistance: 18
-  launchSpeed: 24
+  launchSpeed: 18
   returnSpeed: 30
   openAngle: 48
   openingDistance: 2.4
-  extendedScale: 3
+  extendedScale: 4
   aimCamera: {fileID: 330585545}
   wireOrigin: {fileID: 22271680}
   head: {fileID: 93152736}
@@ -67552,6 +67552,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2044031957}
+  - component: {fileID: 2044031958}
   m_Layer: 0
   m_Name: SpawnField
   m_TagString: Untagged
@@ -67583,6 +67584,47 @@ Transform:
   - {fileID: 350000001}
   m_Father: {fileID: 1642822762}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2044031958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2044031956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce404c28779c5d439453749946e2690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatchAndDecorate.PlazaSpawnController
+  level: 1
+  maxActive: 5
+  spawnInterval: 2
+  species:
+  - motion: 0
+    prefab: {fileID: 7321500058536577417, guid: 5ae307ec1eed6cd42a846b0492e28227, type: 3}
+    unlockLevel: 1
+    lifetime: 24
+    speed: 2.4
+  - motion: 1
+    prefab: {fileID: 4587958838542407279, guid: a3cd921acfab7394d9d3d9a621dcc801, type: 3}
+    unlockLevel: 2
+    lifetime: 22
+    speed: 5.7
+  - motion: 2
+    prefab: {fileID: 1948651555407503091, guid: b534d2f204aebfb42879c7d0f9a64447, type: 3}
+    unlockLevel: 3
+    lifetime: 30
+    speed: 1.35
+  - motion: 3
+    prefab: {fileID: 6968600089808002998, guid: a28d1ca082b562f4394085eae1bc85ad, type: 3}
+    unlockLevel: 4
+    lifetime: 28
+    speed: 0.85
+  - motion: 4
+    prefab: {fileID: 3289225681957824701, guid: abf7382ed2ca94748bd153556ff43f30, type: 3}
+    unlockLevel: 5
+    lifetime: 25
+    speed: 1.9
 --- !u!1 &2045705342
 GameObject:
   m_ObjectHideFlags: 0
