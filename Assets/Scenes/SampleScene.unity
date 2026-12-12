@@ -40252,6 +40252,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 449094143}
+  - {fileID: 1982676151}
   m_Father: {fileID: 380000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
@@ -62237,6 +62238,68 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 520229353}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &551186789
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1982676151}
+    m_Modifications:
+    - target: {fileID: 4597163525850536919, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_Name
+      value: Whisk
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+--- !u!4 &551186790 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8617968186530006332, guid: ec43201fc480fbb4da5f8e2ad70b3f28, type: 3}
+  m_PrefabInstance: {fileID: 551186789}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &551644594
 GameObject:
   m_ObjectHideFlags: 0
@@ -66947,6 +67010,55 @@ Transform:
   - {fileID: 885216939}
   m_Father: {fileID: 1642822762}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1982676150
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1982676151}
+  - component: {fileID: 1982676152}
+  m_Layer: 0
+  m_Name: RightHandRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1982676151
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982676150}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.049981438, y: -0.038107883, z: 0.32319692, w: 0.94424224}
+  m_LocalPosition: {x: 0.144, y: -0.106, z: 0.116}
+  m_LocalScale: {x: 1.13, y: 1.13, z: 1.13}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 551186790}
+  m_Father: {fileID: 330585546}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1982676152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982676150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d440843da5832124587f021a570a4597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatchAndDecorate.Views.HandSwayView
+  sideTravel: 0.012
+  lift: 0.007
+  swingDegrees: 2.4
+  stride: 3.8
 --- !u!1 &2027298449
 GameObject:
   m_ObjectHideFlags: 0
