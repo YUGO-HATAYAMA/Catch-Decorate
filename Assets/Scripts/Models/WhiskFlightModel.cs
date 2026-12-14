@@ -4,7 +4,7 @@ namespace CatchAndDecorate.Models
 {
     public sealed class WhiskFlightModel
     {
-        public enum Phase { Ready, Extending, Returning }
+        public enum Phase { Ready, Extending, Holding, Returning }
 
         public Phase State { get; private set; }
         public Vector3 Position { get; private set; }
@@ -22,7 +22,7 @@ namespace CatchAndDecorate.Models
 
         public void Step(Vector3 socket, float launchSpeed, float returnSpeed, float dt)
         {
-            if (State == Phase.Ready || dt <= 0f) return;
+            if (State == Phase.Ready || State == Phase.Holding || dt <= 0f) return;
             if (State == Phase.Extending)
             {
                 Vector3 next = Vector3.MoveTowards(Position, target, launchSpeed * dt);
@@ -34,6 +34,19 @@ namespace CatchAndDecorate.Models
 
             Position = Vector3.MoveTowards(Position, socket, returnSpeed * dt);
             if (Position == socket) Reset();
+        }
+
+        public void Hold(Vector3 contact)
+        {
+            // The last outbound step may already have switched to Returning.
+            if (State != Phase.Extending && State != Phase.Returning) return;
+            Position = contact;
+            State = Phase.Holding;
+        }
+
+        public void Release()
+        {
+            if (State == Phase.Holding) State = Phase.Returning;
         }
 
         public void Reset()

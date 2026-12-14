@@ -8,12 +8,29 @@ namespace CatchAndDecorate.Views
         public readonly GameObject Prefab;
         public readonly Transform Root;
         readonly Animator animator;
+        readonly Transform visual;
+        public void Freeze(bool held) => animator.speed = held ? 0f : 1f;
+
+        // Use the animated body, excluding ornaments such as the cherry balloon.
+        public Vector3 CatchCenter(PlazaMotion motion)
+        {
+            Vector3 offset = motion switch
+            {
+                PlazaMotion.Propeller => Vector3.up * 1.4f,
+                PlazaMotion.Bird => Vector3.up * 1.05f,
+                PlazaMotion.Balloon => new Vector3(0, .8f, -.45f),
+                PlazaMotion.Rabbit => Vector3.up * .8f,
+                _ => Vector3.zero
+            };
+            return visual.TransformPoint(offset);
+        }
         public readonly float Cycle;
 
         public PlazaCharacterView(GameObject prefab, Transform parent)
         {
             Prefab = prefab;
             Root = Object.Instantiate(prefab, parent, false).transform;
+            visual = Root.Find("Visual") ?? Root.Find("BirdVisual") ?? Root;
             animator = Root.GetComponent<Animator>();
             Cycle = animator.runtimeAnimatorController.animationClips[0].length;
             animator.applyRootMotion = false;

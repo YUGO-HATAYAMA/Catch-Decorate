@@ -32,6 +32,9 @@ namespace CatchAndDecorate
 
         readonly List<Actor> active = new();
         readonly List<PlazaCharacterView> idle = new();
+        Actor held;
+        public bool HasCatch => held != null;
+        public Vector3 CatchCenter => held.View.CatchCenter(held.Kind.motion);
         float wait;
         bool first = true;
 
@@ -45,6 +48,7 @@ namespace CatchAndDecorate
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 var a = active[i];
+                if (a == held) continue;
                 if (a.Path.Age + dt >= a.Kind.lifetime || a.Kind.unlockLevel > level || i >= maxActive)
                 {
                     Recycle(i);
@@ -79,6 +83,60 @@ namespace CatchAndDecorate
             }
         }
 
+        // Sweep the entire outbound step so even a fast whisk cannot skip a target.
+        public bool TryCatch(Vector3 from, Vector3 to, out Vector3 contact)
+        {
+            contact = from;
+            if (!isActiveAndEnabled || HasCatch) return false;
+            Vector3 delta = to - from;
+            float length = delta.magnitude;
+            if (length < .00001f) return false;
+            Vector3 direction = delta / length;
+            float nearest = length;
+            Actor candidate = null;
+            foreach (var actor in active)
+            {
+                Vector3 center = actor.View.CatchCenter(actor.Kind.motion);
+                float radius = actor.Kind.motion switch
+                {
+                    PlazaMotion.Propeller => .85f,
+                    PlazaMotion.Balloon => 1.15f,
+                    _ => 1f
+                };
+                Vector3 offset = center - from;
+                float along = Vector3.Dot(offset, direction);
+                float radial = (offset - direction * along).sqrMagnitude;
+                float chord = radius * radius - radial;
+                if (chord < 0 || along + Mathf.Sqrt(chord) < 0) continue;
+                float entry = Mathf.Max(0, along - Mathf.Sqrt(chord));
+                if (entry > nearest) continue;
+                nearest = entry;
+                candidate = actor;
+            }
+            if (candidate == null) return false;
+            held = candidate;
+            contact = from + direction * nearest;
+            held.View.Freeze(true);
+            return true;
+        }
+
+        public void SetCatchOffset(Vector3 offset)
+        {
+            if (held != null)
+                held.View.Root.position = transform.TransformPoint(held.Path.Position) + offset;
+        }
+
+        public void ReleaseCatch()
+        {
+            if (held == null) return;
+            if (held.View.Root)
+            {
+                held.View.Draw(held.Path);
+                held.View.Freeze(false);
+            }
+            held = null;
+        }
+
         PlazaCharacterView Rent(GameObject prefab)
         {
             for (int i = idle.Count - 1; i >= 0; i--)
@@ -106,6 +164,7 @@ namespace CatchAndDecorate
 
         void OnDisable()
         {
+            ReleaseCatch();
             while (active.Count > 0) Recycle(active.Count - 1);
             first = true;
             wait = 0;

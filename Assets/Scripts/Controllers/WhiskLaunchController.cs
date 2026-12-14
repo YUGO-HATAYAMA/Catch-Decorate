@@ -28,6 +28,23 @@ namespace CatchAndDecorate
         private WhiskFlightView view;
         private InputAction launch;
         private Quaternion aim;
+        private Vector3 launchOrigin;
+        private PlazaSpawnController plaza;
+        [SerializeField] private WhiskStruggleModel struggle = new();
+        private readonly WhiskStruggleView struggleView = new();
+        private InputAction move;
+        private float escapedTime;
+        private Vector3 offset;
+        public bool IsHolding => flight.State == WhiskFlightModel.Phase.Holding;
+
+        public bool TryGetFocus(out Vector3 point)
+        {
+            point = default;
+            if (!IsHolding || !plaza || !plaza.HasCatch) return false;
+            // Retain most of the struggle motion on screen rather than shaking the camera.
+            point = plaza.CatchCenter - offset * .8f;
+            return true;
+        }
 
         public float MaxDistance
         {
@@ -37,8 +54,10 @@ namespace CatchAndDecorate
 
         private void Awake()
         {
+            plaza = FindAnyObjectByType<PlazaSpawnController>();
             launch = InputSystem.actions?.FindAction("Player/LaunchWhisk");
-            if (launch == null || !aimCamera || !head || !wireOrigin || !cable ||
+            move = InputSystem.actions?.FindAction("Player/Move");
+            if (move == null || launch == null || !aimCamera || !head || !wireOrigin || !cable ||
                 wires == null || wires.Length != 4 || System.Array.Exists(wires, w => !w))
             {
                 Debug.LogError("Check the whisk references and Player/LaunchWhisk.", this);
@@ -51,6 +70,7 @@ namespace CatchAndDecorate
         private void LateUpdate()
         {
             if (Time.deltaTime <= 0f) return;
+            escapedTime = Mathf.Max(0, escapedTime - Time.deltaTime);
             if (flight.State == WhiskFlightModel.Phase.Ready)
             {
                 if (!Application.isFocused || !launch.WasPressedThisFrame()) return;
@@ -61,11 +81,53 @@ namespace CatchAndDecorate
                 if (Physics.Raycast(ray, out RaycastHit hit, range, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                     range = Mathf.Max(0f, hit.distance - 0.1f);
                 if (range < 0.5f) return;
-                flight.Launch(view.Socket, ray.GetPoint(range));
+                launchOrigin = view.Socket;
+                flight.Launch(launchOrigin, ray.GetPoint(range));
             }
 
+            if (IsHolding)
+            {
+                if (!plaza || !plaza.HasCatch) ReleaseCatch();
+                else if (Application.isFocused)
+                {
+                    if (launch.WasPressedThisFrame()) ReleaseCatch();
+                    else UpdateStruggle(move.ReadValue<Vector2>(), Time.deltaTime);
+                }
+            }
+            AdvanceFlight(Time.deltaTime);
+        }
+
+        private void UpdateStruggle(Vector2 input, float dt)
+        {
+            struggle.Step(input, dt);
+            if (struggle.Escaped)
+            {
+                escapedTime = 1f;
+                ReleaseCatch();
+                return;
+            }
+            offset = aimCamera.transform.rotation * (Vector3)struggle.Offset;
+            plaza.SetCatchOffset(offset);
+        }
+
+        private void OnGUI()
+        {
+            if (IsHolding || escapedTime > 0) struggleView.Draw(struggle, escapedTime > 0);
+        }
+
+        private void AdvanceFlight(float dt)
+        {
             Vector3 socket = view.Socket;
-            flight.Step(socket, launchSpeed, returnSpeed, Time.deltaTime);
+            bool outbound = flight.State == WhiskFlightModel.Phase.Extending;
+            Vector3 previous = flight.Position;
+            flight.Step(socket, launchSpeed, returnSpeed, dt);
+            if (outbound && plaza && plaza.TryCatch(previous, flight.Position, out var contact))
+            {
+                escapedTime = 0;
+                struggle.Begin();
+                // Position the loop tips around the surface instead of burying the socket.
+                flight.Hold(Vector3.MoveTowards(contact, launchOrigin, .1f * extendedScale));
+            }
             if (flight.State == WhiskFlightModel.Phase.Ready)
             {
                 view.Restore();
@@ -74,11 +136,22 @@ namespace CatchAndDecorate
 
             float distance = Mathf.Min(flight.Travel, Vector3.Distance(socket, flight.Position));
             float open = Mathf.SmoothStep(0f, 1f, distance / openingDistance);
-            view.Show(flight.Position, aim, open, openAngle, extendedScale);
+            bool holding = flight.State == WhiskFlightModel.Phase.Holding;
+            view.Show(flight.Position + offset, aim, holding ? 1f : open, holding ? 16f : openAngle, extendedScale);
+        }
+
+        private void ReleaseCatch()
+        {
+            if (flight.State != WhiskFlightModel.Phase.Holding) return;
+            if (plaza) plaza.ReleaseCatch();
+            offset = Vector3.zero;
+            flight.Release();
         }
 
         private void OnDisable()
         {
+            ReleaseCatch();
+            escapedTime = 0;
             flight.Reset();
             view?.Restore();
         }

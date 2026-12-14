@@ -13,13 +13,19 @@ namespace CatchAndDecorate
         [SerializeField, Min(0)] private float mouseDegreesPerPixel = 0.1f;
         [SerializeField, Range(1, 89)] private float pitchLimit = 80f;
 
+        [Header("Catch camera")]
+        [SerializeField, Range(15, 55)] float catchFov = 26f;
+        [SerializeField, Min(.05f)] float zoomSeconds = .32f;
+
         private FirstPersonModel model;
         private FirstPersonView playerView;
         private InputAction move;
         private InputAction look;
+        private WhiskLaunchController whisk;
 
         private void Awake()
         {
+            whisk = FindAnyObjectByType<WhiskLaunchController>();
             var actions = InputSystem.actions;
             move = actions?.FindAction("Player/Move");
             look = actions?.FindAction("Player/Look");
@@ -56,13 +62,22 @@ namespace CatchAndDecorate
                 delta *= stickDegreesPerSecond * dt;
             }
 
-            model.Step(move.ReadValue<Vector2>(), delta, moveSpeed, pitchLimit,
+            Vector3 focus = default;
+            bool holding = whisk && whisk.TryGetFocus(out focus);
+            if (holding) delta = Vector2.zero;
+            Vector2 movement = holding ? Vector2.zero : move.ReadValue<Vector2>();
+            model.Step(movement, delta, moveSpeed, pitchLimit,
                        playerView.IsGrounded, Physics.gravity.y, dt);
             playerView.Apply(model);
+            playerView.Focus(holding, focus, catchFov, dt / Mathf.Max(.05f, zoomSeconds));
         }
 
         private void OnEnable() => Cursor.lockState = CursorLockMode.Locked;
 
-        private void OnDisable() => Cursor.lockState = CursorLockMode.None;
+        private void OnDisable()
+        {
+            playerView?.ResetFocus();
+            Cursor.lockState = CursorLockMode.None;
+        }
     }
 }
