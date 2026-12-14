@@ -99,7 +99,7 @@ namespace CatchAndDecorate
                 Vector3 center = actor.View.CatchCenter(actor.Kind.motion);
                 float radius = actor.Kind.motion switch
                 {
-                    PlazaMotion.Propeller => .85f,
+                    PlazaMotion.Shortcake => .51f,
                     PlazaMotion.Balloon => 1.15f,
                     _ => 1f
                 };

@@ -16,7 +16,7 @@ namespace CatchAndDecorate.Views
         {
             Vector3 offset = motion switch
             {
-                PlazaMotion.Propeller => Vector3.up * 1.4f,
+                PlazaMotion.Shortcake => Vector3.up * 1.55f,
                 PlazaMotion.Bird => Vector3.up * 1.05f,
                 PlazaMotion.Balloon => new Vector3(0, .8f, -.45f),
                 PlazaMotion.Rabbit => Vector3.up * .8f,
