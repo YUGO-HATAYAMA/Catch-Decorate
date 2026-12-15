@@ -7,13 +7,14 @@ namespace CatchAndDecorate
 {
     public sealed class FirstPersonController : MonoBehaviour
     {
+        [Header("旧・一人称操作")]
         [SerializeField] private Transform view;
         [SerializeField, Min(0)] private float moveSpeed = 6f;
         [SerializeField, Min(0)] private float stickDegreesPerSecond = 150f;
         [SerializeField, Min(0)] private float mouseDegreesPerPixel = 0.1f;
         [SerializeField, Range(1, 89)] private float pitchLimit = 80f;
 
-        [Header("Catch camera")]
+        [Header("旧・捕獲カメラ")]
         [SerializeField, Range(15, 55)] float catchFov = 26f;
         [SerializeField, Min(.05f)] float zoomSeconds = .32f;
 
