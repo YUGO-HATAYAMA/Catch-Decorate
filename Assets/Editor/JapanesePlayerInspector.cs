@@ -9,6 +9,8 @@ namespace CatchAndDecorate.EditorTools
     {
         static readonly Dictionary<string, GUIContent> Labels = new()
         {
+            ["gaugeScale"] = new("ゲージの大きさ", "HPと残機の表示倍率。1が標準です。"),
+            ["gaugeMargin"] = new("左上からの位置", "Xは右方向、Yは下方向への余白です。基準解像度は960×540です。"),
             ["maxHP"] = new("最大HP", "開始・復帰時のHPです。次回の再生から反映します。"),
             ["attempts"] = new("初期残機", "最初の挑戦を含む回数です。次回の再生から反映します。"),
             ["immunitySeconds"] = new("無敵時間", "被弾後に追加のダメージを受けない時間（秒）。"),

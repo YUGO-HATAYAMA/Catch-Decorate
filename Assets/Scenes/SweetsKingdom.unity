@@ -53062,7 +53062,7 @@ MonoBehaviour:
   lens: {fileID: 330585545}
   robot: {fileID: 477857694}
   moveSpeed: 8
-  turnSpeed: 640
+  turnSpeed: 1000
   stickSensitivity: 250
   mouseSensitivity: 0.12
   initialPitch: 18
@@ -53114,6 +53114,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CatchAndDecorate.PlayerHealthController
   maxHP: 100
   attempts: 3
+  gaugeScale: 1
+  gaugeMargin: {x: 20, y: 20}
   immunitySeconds: 1
   stunSeconds: 0.22
   knockbackDistance: 0.85

@@ -12,6 +12,9 @@ namespace CatchAndDecorate
         [Header("体力と挑戦回数")]
         [SerializeField, Min(1)] int maxHP = 100;
         [SerializeField, Min(1)] int attempts = 3;
+        [Header("ライフゲージ")]
+        [SerializeField, Range(.65f, 1.6f)] float gaugeScale = 1f;
+        [SerializeField] Vector2 gaugeMargin = new Vector2(20, 20);
         [Header("被弾時の動き")]
         [SerializeField, Min(0)] float immunitySeconds = 1f;
         [SerializeField, Min(0)] float stunSeconds = .22f;
@@ -100,7 +103,7 @@ namespace CatchAndDecorate
             Resumed?.Invoke(restart);
         }
 
-        void OnGUI() => hud?.Draw(Health);
+        void OnGUI() => hud?.Draw(Health, gaugeScale, gaugeMargin);
         void OnDisable() => hud?.Flash(false);
         void OnDestroy() => hud?.Dispose();
     }

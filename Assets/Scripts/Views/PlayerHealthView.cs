@@ -45,20 +45,63 @@ namespace CatchAndDecorate.Views
             GUI.Label(area, value, label);
         }
 
-        public void Draw(PlayerHealthModel hp)
+        static readonly Color Cream = new Color32(255, 243, 220, 255);
+        static readonly Color Track = new Color32(87, 63, 91, 255);
+        static readonly Color Low = new Color32(255, 80, 63, 255);
+
+        static void Round(float x, float y, float w, float h, float radius, Color color)
+        {
+            if (w <= 0) return;
+            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill,
+                true, 0, color, 0, Mathf.Min(radius, w * .5f));
+        }
+
+        static void RobotBadge()
+        {
+            Round(0, 0, 58, 58, 29, Gold);
+            Round(2, 2, 54, 54, 27, Navy);
+            Round(25, 6, 8, 10, 4, Gold);
+            Round(27, 8, 4, 6, 2, Navy);
+            Round(28, 14, 2, 5, 1, Gold);
+            Round(6, 26, 46, 10, 4, Gold);
+            Round(10, 17, 38, 28, 9, Pink);
+            Round(13, 20, 32, 22, 8, Cream);
+            Round(15, 22, 28, 18, 7, Navy);
+            Round(21, 27, 4, 8, 2, Gold);
+            Round(33, 27, 4, 8, 2, Gold);
+        }
+
+        void DrawGauge(PlayerHealthModel hp)
+        {
+            float ratio = (float)hp.HP / hp.MaxHP;
+            bool danger = ratio <= .25f;
+            Round(3, 4, 263, 57, 27, new Color(0,0,0,.25f));
+            Round(19, 2, 247, 54, 18, Gold);
+            Round(21, 4, 243, 50, 16, Navy);
+            RobotBadge();
+            Text(new Rect(65, 6, 33, 24), "HP", 14, Gold, TextAnchor.MiddleLeft);
+            Text(new Rect(96, 5, 91, 25), $"{hp.HP} / {hp.MaxHP}", 15, Cream, TextAnchor.MiddleLeft);
+            Text(new Rect(182, 5, 71, 25), $"残機  {hp.Attempts}", 14, Gold, TextAnchor.MiddleRight);
+            Round(65, 31, 187, 15, 7, Track);
+            Round(65, 31, 187 * ratio, 15, 7, danger ? Low : Pink);
+            Round(69, 33, 187 * ratio - 8, 3, 1.5f, new Color(1,1,1,.42f));
+            for (int i = 1; i < 4; i++)
+                Round(64.5f + 187 * i / 4f, 31, 1, 15, 0, Navy);
+        }
+
+        public void Draw(PlayerHealthModel hp, float gaugeScale, Vector2 margin)
         {
             if (Event.current.type != EventType.Repaint) return;
             Color old = GUI.color;
             Matrix4x4 matrix = GUI.matrix;
             float scale = Mathf.Min(Screen.width / 960f, Screen.height / 540f);
             if (scale <= 0) return;
+            float size = scale * gaugeScale;
+            GUI.matrix = Matrix4x4.TRS(new Vector3(margin.x,margin.y,0) * scale,
+                Quaternion.identity, new Vector3(size,size,1));
+            DrawGauge(hp);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale,scale,1));
-            Box(new Rect(20,20,270,66),Navy);
-            Box(new Rect(20,20,4,66),Gold);
-            Text(new Rect(35,24,143,30),$"HP   {hp.HP} / {hp.MaxHP}",17,Color.white,TextAnchor.MiddleLeft);
-            Text(new Rect(176,24,101,30),$"残機  {hp.Attempts}",16,Gold,TextAnchor.MiddleRight);
-            Box(new Rect(36,57,239,14),new Color32(95,68,97,255));
-            Box(new Rect(36,57,239f*hp.HP/hp.MaxHP,14),Pink);
             if (hp.Defeated)
             {
                 float w = Screen.width / scale, h = Screen.height / scale;
