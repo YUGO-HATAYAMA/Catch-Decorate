@@ -6,31 +6,17 @@ using UnityEditor;
 
 namespace CatchAndDecorate
 {
-    // Temporary playtest entry point, never included in a player build or saved in a scene.
+    // Arena playtest entry point, never included in a player build or saved in a scene.
     public sealed class GorillaPlaytest : MonoBehaviour
     {
         const string Prefab = "Assets/Prefab/BlueMoldGorilla/BlueMoldGorilla.prefab";
         ThirdPersonController player;
         PlayerHealthController health;
-        GorillaArenaController gorilla;
+        GameObject gorilla;
+        bool small;
+        string SelectedPrefab => small ? "Assets/Prefab/SporeSpinner/SporeSpinner.prefab" : Prefab;
         Pose lobby, entry;
         float radius;
-        Vector3 savedCamera;
-
-        // Override only the live play-mode instance. Keep the lobby settings and scene file intact.
-        void SetArenaCamera(bool active)
-        {
-            using var settings = new SerializedObject(player);
-            var pitch = settings.FindProperty("initialPitch");
-            var distance = settings.FindProperty("distance");
-            var height = settings.FindProperty("pivotHeight");
-            if (active) savedCamera = new Vector3(pitch.floatValue, distance.floatValue, height.floatValue);
-            pitch.floatValue = active ? 6f : savedCamera.x;
-            distance.floatValue = active ? 5.6f : savedCamera.y;
-            height.floatValue = active ? 1.75f : savedCamera.z;
-            settings.ApplyModifiedPropertiesWithoutUndo();
-        }
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
@@ -49,25 +35,26 @@ namespace CatchAndDecorate
         void Update()
         {
             if (!player || !Application.isFocused || (health && health.Locked)) return;
-            if (Keyboard.current?.gKey.wasPressedThisFrame != true &&
-                Gamepad.current?.dpad.up.wasPressedThisFrame != true) return;
+            bool mini = Keyboard.current?.gKey.wasPressedThisFrame == true ||
+                Gamepad.current?.dpad.up.wasPressedThisFrame == true;
+            if (!mini && Keyboard.current?.hKey.wasPressedThisFrame != true &&
+                Gamepad.current?.dpad.down.wasPressedThisFrame != true) return;
             if (gorilla) Leave();
-            else Enter();
+            else { small = mini; Enter(); }
         }
 
         void Enter()
         {
             var wall = GetComponentInChildren<MeshCollider>();
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SelectedPrefab);
             var ray = new Ray(transform.position + Vector3.up * .5f, Vector3.forward);
-            if (!prefab || !prefab.GetComponent<GorillaArenaController>() || !wall ||
+            if (!prefab || (small ? !prefab.GetComponent<SporeSpinnerController>() : !prefab.GetComponent<GorillaArenaController>()) || !wall ||
                 !wall.Raycast(ray, out var hit, 50))
             {
                 Debug.LogError("ゴリラのPrefabまたはアリーナの外壁を確認できません。", this);
                 return;
             }
             radius = hit.distance;
-            SetArenaCamera(true);
             player.Respawn(entry);
             if (health) health.SetCheckpoint(entry);
             Spawn(prefab);
@@ -76,26 +63,25 @@ namespace CatchAndDecorate
         void Spawn(GameObject prefab)
         {
             var boss = Instantiate(prefab, transform.position + Vector3.forward * 7, Quaternion.Euler(0, 180, 0));
-            gorilla = boss.GetComponent<GorillaArenaController>();
-            gorilla.Begin(player.transform, transform.position, radius);
+            gorilla = boss;
+            if (small) boss.GetComponent<SporeSpinnerController>().Begin(player.transform, transform.position, radius);
+            else boss.GetComponent<GorillaArenaController>().Begin(player.transform, transform.position, radius);
         }
 
         void OnResume(bool restart)
         {
             if (!gorilla) return;
-            Destroy(gorilla.gameObject);
+            Destroy(gorilla);
             if (restart)
             {
-                SetArenaCamera(false);
                 player.Respawn(lobby);
             }
-            else Spawn(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab));
+            else Spawn(AssetDatabase.LoadAssetAtPath<GameObject>(SelectedPrefab));
         }
 
         void Leave()
         {
-            Destroy(gorilla.gameObject);
-            SetArenaCamera(false);
+            Destroy(gorilla);
             player.Respawn(lobby);
             if (health) health.SetCheckpoint(lobby);
         }

@@ -80,12 +80,12 @@ namespace CatchAndDecorate
             Ray ray = lens.ViewportPointToRay(new Vector3(.5f, .5f, 0));
             Vector3 target = ray.GetPoint(range + Vector3.Distance(ray.origin, arm.position));
             int count = Physics.RaycastNonAlloc(ray, hits, range + Vector3.Distance(ray.origin, arm.position),
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
             float nearest = float.PositiveInfinity;
             for (int i = 0; i < count; i++)
             {
                 var hit = hits[i];
-                if (hit.transform.IsChildOf(transform) || hit.distance >= nearest) continue;
+                if (hit.transform.IsChildOf(transform) || hit.distance >= nearest || !CreamTarget.BlocksShot(hit.collider)) continue;
                 if (Vector3.Dot(hit.point - arm.position, ray.direction) < .6f) continue;
                 nearest = hit.distance;
                 target = hit.point;

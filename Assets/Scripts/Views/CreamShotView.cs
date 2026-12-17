@@ -47,11 +47,11 @@ namespace CatchAndDecorate.Views
             if (length < .00001f) return false;
             int count = Physics.SphereCastNonAlloc(transform.position, radius,
                 displacement / length, hits, length, Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore);
+                QueryTriggerInteraction.Collide);
             int nearest = -1;
             for (int i = 0; i < count; i++)
             {
-                if (hits[i].transform.IsChildOf(owner)) continue;
+                if (hits[i].transform.IsChildOf(owner) || !CreamTarget.BlocksShot(hits[i].collider)) continue;
                 if (nearest < 0 || hits[i].distance < hits[nearest].distance) nearest = i;
             }
             if (nearest < 0)
@@ -60,6 +60,8 @@ namespace CatchAndDecorate.Views
                 return false;
             }
             var hit = hits[nearest];
+            var target = hit.collider.GetComponentInParent<CreamTarget>();
+            if (target) target.Hit();
             transform.SetPositionAndRotation(hit.point + hit.normal * (.08f * radius),
                 Quaternion.FromToRotation(Vector3.up, hit.normal));
             transform.localScale = new Vector3(1.6f, .4f, 1.6f) * radius;

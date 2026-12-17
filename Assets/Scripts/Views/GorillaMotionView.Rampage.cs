@@ -27,6 +27,19 @@ namespace CatchAndDecorate.Views
 
         public GorillaRampageStage RampageStage { get; private set; }
         float stageTime, spinAngle, stopAngle;
+        float accelerationSeconds = .48f;
+
+        internal void ConfigureSpinner(float drum, float spin, float acceleration, float turns, float rest)
+        {
+            threatSeconds = drum;
+            spinSeconds = spin;
+            accelerationSeconds = Mathf.Clamp(acceleration, .01f, spin);
+            turnsPerSecond = turns;
+            restSeconds = rest;
+        }
+
+        internal float SpinFraction => SmoothStep(0, 1, stageTime / accelerationSeconds);
+
         const float FallSeconds = 1.12f;
 
         public bool TryStartRampage()
@@ -69,7 +82,7 @@ namespace CatchAndDecorate.Views
                     break;
                 case GorillaRampageStage.Spin:
                     spinAngle = Repeat(spinAngle + dt * 360 * turnsPerSecond *
-                        SmoothStep(0, 1, stageTime / .48f), 360);
+                        SpinFraction, 360);
                     if (stageTime >= spinSeconds) StartFall();
                     return;
                 case GorillaRampageStage.Fall:

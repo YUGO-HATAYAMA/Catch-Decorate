@@ -94,10 +94,15 @@ namespace CatchAndDecorate.Views
             phase = breathing = walking = 0;
         }
 
-        void OnDisable()
+        void OnDisable() => CancelActions();
+
+        internal void CancelActions()
         {
             RampageStage = GorillaRampageStage.None;
             duration = elapsed = 0;
+            stageTime = spinAngle = stopAngle = 0;
+            phase = breathing = walking = 0;
+            previous = transform.position;
             if (!hips) return;
             hips.localRotation = Quaternion.identity;
             hips.localPosition = hipsRest;
@@ -109,10 +114,12 @@ namespace CatchAndDecorate.Views
             rightLeg.Reset();
         }
 
+        internal CreamTarget Coating { get; set; }
+
         void LateUpdate()
         {
             float dt = Time.deltaTime;
-            if (dt <= 0) return;
+            if (dt <= 0 || (Coating && Coating.Frozen)) return;
             Vector3 delta = transform.InverseTransformVector(transform.position - previous);
             previous = transform.position;
             delta.y = 0;
