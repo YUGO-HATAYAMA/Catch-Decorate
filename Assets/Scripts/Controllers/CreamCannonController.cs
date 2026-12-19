@@ -20,6 +20,7 @@ namespace CatchAndDecorate
         [SerializeField, Range(.03f, .35f)] float shotRadius = .12f;
 
         readonly RaycastHit[] hits = new RaycastHit[32];
+        ToppingLauncher toppings;
         InputAction fire;
         ObjectPool<CreamShotView> pool;
         Transform arm, robot;
@@ -42,6 +43,7 @@ namespace CatchAndDecorate
             arm = muzzle.parent;
             robot = arm.parent.parent;
             rest = arm.localRotation;
+            toppings = new ToppingLauncher();
             fire = new InputAction("FireCream", InputActionType.Button);
             fire.AddBinding("<Gamepad>/rightTrigger");
             fire.AddBinding("<Mouse>/leftButton");
@@ -67,6 +69,8 @@ namespace CatchAndDecorate
         {
             float dt = Time.deltaTime;
             if (dt <= 0) return;
+            if (Application.isFocused && !(health && health.enabled && health.Locked))
+                toppings.ReadInput(lens, muzzle, range);
             cooldown -= dt;
             if (!Application.isFocused || !fire.IsPressed() || (health && health.enabled && health.Locked))
             {

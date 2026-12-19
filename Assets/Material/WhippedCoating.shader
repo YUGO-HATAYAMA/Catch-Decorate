@@ -1,6 +1,7 @@
 ﻿Shader "SweetsKingdom/WhippedCoating"
 {
-    Properties { _Coverage("Coverage", Range(0,1)) = 0 }
+    Properties { _Coverage("Coverage", Range(0,1)) = 0
+        [HideInInspector] _Flavor("Flavor", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="AlphaTest" "RenderType"="TransparentCutout" }
@@ -13,6 +14,7 @@
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _Coverage;
+                float _Flavor;
             CBUFFER_END
             struct Varyings { float4 pos:SV_POSITION; float3 local:TEXCOORD0; half3 normal:TEXCOORD1; float3 world:TEXCOORD2; };
             Varyings Vert(float3 p:POSITION, float3 n:NORMAL)
@@ -34,6 +36,20 @@
                 Light sun = GetMainLight();
                 half lit = saturate(dot(n,sun.direction)*.55+.45);
                 half3 color = lerp(half3(.62,.40,.31),half3(1,.965,.84),lit);
+                if (_Flavor > .5)
+                {
+                    bool berry = _Flavor < 1.5;
+                    bool cocoa = !berry && _Flavor < 2.5;
+                    half3 cream = berry ? half3(1,.48,.60) : cocoa ? half3(.42,.16,.08) : half3(1,.64,.23);
+                    half3 syrup = berry ? half3(.89,.042,.12) : cocoa ? half3(.098,.022,.014) : half3(.57,.205,.039);
+                    float stripe = p.y + .16*sin(p.x*4+p.z*2) + .12*p.x;
+                    float stripeDistance = abs(sin(stripe * (berry ? 3.6 : cocoa ? 4.6 : 10.0)));
+                    float aa = max(.018,fwidth(stripeDistance));
+                    float width = cocoa ? .4 : .24;
+                    float sauce = 1 - smoothstep(width-aa,width+aa,stripeDistance);
+                    color *= lerp(cream,syrup,sauce);
+                    color += .085 * sauce * lit * lit;
+                }
                 color += .15 * pow(saturate(dot(n,normalize(sun.direction+GetWorldSpaceNormalizeViewDir(i.world)))),16);
                 return half4(color * (.82+.18*smoothstep(0,.04,mask)),1);
             }

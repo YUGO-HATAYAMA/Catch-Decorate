@@ -21,6 +21,57 @@ namespace CatchAndDecorate
         public bool Frozen => state.Frozen;
         public float Percent => state.Percent;
 
+        internal static readonly System.Collections.Generic.HashSet<CreamTarget> Active = new();
+        internal ToppingFlight InFlight { get; set; }
+        public bool Finished { get; private set; }
+        internal bool Available => Frozen && !Finished && !InFlight;
+        Collider[] parts;
+        Renderer head;
+
+        void OnEnable()
+        {
+            parts = GetComponentsInChildren<Collider>();
+            head = transform.Find("Model/Hips/Chest/Head")?.GetComponent<Renderer>();
+            Active.Add(this);
+        }
+
+        void OnDisable()
+        {
+            Active.Remove(this);
+            InFlight = null;
+        }
+
+        internal Vector3 BodyCenter
+        {
+            get
+            {
+                if (parts.Length == 0) return transform.position;
+                Bounds bounds = parts[0].bounds;
+                foreach (var part in parts) bounds.Encapsulate(part.bounds);
+                return bounds.center;
+            }
+        }
+
+        internal Vector3 Top
+        {
+            get
+            {
+                if (!head) return BodyCenter;
+                var bounds = head.bounds;
+                return new Vector3(bounds.center.x, bounds.max.y - .055f, bounds.center.z);
+            }
+        }
+
+        internal void Finish(ToppingFlight topping)
+        {
+            if (!Frozen || Finished || InFlight != topping) return;
+            Finished = true;
+            view.Decorate(topping.FinishFlavor);
+            InFlight = null;
+            topping.transform.SetParent(transform, true);
+            foreach (var part in parts) if (part.isTrigger) part.enabled = false;
+        }
+
         public static bool BlocksShot(Collider collider) =>
             !collider.isTrigger || collider.GetComponentInParent<CreamTarget>();
 
@@ -33,7 +84,8 @@ namespace CatchAndDecorate
 
         void Update()
         {
-            if (!state.Tick(Time.deltaTime)) return;
+            if (Finished || !state.Tick(Time.deltaTime)) return;
+            InFlight = null;
             view.Show(Percent);
             Released?.Invoke();
         }

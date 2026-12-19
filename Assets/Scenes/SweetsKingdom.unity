@@ -53066,7 +53066,7 @@ MonoBehaviour:
   stickSensitivity: 250
   mouseSensitivity: 0.12
   initialPitch: 18
-  distance: 2.8
+  distance: 3.2
   pivotHeight: 1.34
   shoulderOffset: 1.05
   jumpHeight: 1.25
@@ -53096,7 +53096,7 @@ MonoBehaviour:
   lens: {fileID: 330585545}
   muzzle: {fileID: 1616157205}
   shotPrefab: {fileID: 6768194163737483786, guid: 30d1764676d9e2a4da369ddbd336981a, type: 3}
-  shotsPerSecond: 8
+  shotsPerSecond: 9.7
   shotSpeed: 24
   range: 40
   shotRadius: 0.12

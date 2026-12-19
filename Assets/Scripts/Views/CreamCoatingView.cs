@@ -24,6 +24,12 @@ namespace CatchAndDecorate.Views
             }
         }
 
+        public void Decorate(ToppingFlight.Flavor flavor)
+        {
+            props.SetFloat("_Flavor", (int)flavor);
+            Show(100);
+        }
+
         public void Show(float percent)
         {
             props.SetFloat(Coverage, percent * .01f);
