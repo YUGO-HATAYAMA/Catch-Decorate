@@ -12,11 +12,11 @@ namespace CatchAndDecorate
             Resources.Load<GameObject>("Toppings/Marron")
         };
 
-        public void ReadInput(Camera lens, Transform muzzle, float range)
+        public void ReadInput(Camera lens, Transform muzzle, float range, PlayerHealthController player)
         {
             if (Gamepad.current?.buttonEast.wasPressedThisFrame != true &&
                 Keyboard.current?.eKey.wasPressedThisFrame != true) return;
-            Launch(lens, muzzle, range);
+            if (!CreamTarget.TryEatNearest(player)) Launch(lens, muzzle, range);
         }
 
         public bool Launch(Camera lens, Transform muzzle, float range)

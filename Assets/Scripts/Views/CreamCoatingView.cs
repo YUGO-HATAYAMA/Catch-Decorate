@@ -30,6 +30,12 @@ namespace CatchAndDecorate.Views
             Show(100);
         }
 
+        internal void SetSpotlight(float strength)
+        {
+            props.SetFloat("_CakeLight", strength);
+            Show(100);
+        }
+
         public void Show(float percent)
         {
             props.SetFloat(Coverage, percent * .01f);

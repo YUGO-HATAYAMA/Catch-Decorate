@@ -39,6 +39,7 @@ namespace CatchAndDecorate.Views
         }
 
         internal float SpinFraction => SmoothStep(0, 1, stageTime / accelerationSeconds);
+        internal float SpinStepDegrees { get; private set; }
 
         const float FallSeconds = 1.12f;
 
@@ -73,6 +74,7 @@ namespace CatchAndDecorate.Views
 
         void AdvanceRampage(float dt)
         {
+            SpinStepDegrees = 0;
             stageTime += dt;
             switch (RampageStage)
             {
@@ -81,8 +83,8 @@ namespace CatchAndDecorate.Views
                     RampageStage = GorillaRampageStage.Spin;
                     break;
                 case GorillaRampageStage.Spin:
-                    spinAngle = Repeat(spinAngle + dt * 360 * turnsPerSecond *
-                        SpinFraction, 360);
+                    SpinStepDegrees = dt * 360 * turnsPerSecond * SpinFraction;
+                    spinAngle = Repeat(spinAngle + SpinStepDegrees, 360);
                     if (stageTime >= spinSeconds) StartFall();
                     return;
                 case GorillaRampageStage.Fall:

@@ -159,7 +159,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34e3350e78b727549bfe7a97aaf3159a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CatchAndDecorate.SporeSpinnerController
-  speed: 8.07
+  speed: 10
+  followDistance: 1.1
   steering: 105
   turns: 8
   sight: 20

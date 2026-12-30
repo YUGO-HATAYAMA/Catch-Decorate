@@ -30,6 +30,13 @@ namespace CatchAndDecorate.Models
             return true;
         }
 
+        public bool Heal(int amount)
+        {
+            if (Defeated || amount <= 0) return false;
+            HP += Math.Min(amount, MaxHP - HP);
+            return true;
+        }
+
         public void Tick(float dt)
         {
             Immunity = Math.Max(0, Immunity - dt);

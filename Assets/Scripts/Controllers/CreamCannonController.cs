@@ -70,7 +70,7 @@ namespace CatchAndDecorate
             float dt = Time.deltaTime;
             if (dt <= 0) return;
             if (Application.isFocused && !(health && health.enabled && health.Locked))
-                toppings.ReadInput(lens, muzzle, range);
+                toppings.ReadInput(lens, muzzle, range, health);
             cooldown -= dt;
             if (!Application.isFocused || !fire.IsPressed() || (health && health.enabled && health.Locked))
             {

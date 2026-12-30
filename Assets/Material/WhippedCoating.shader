@@ -1,6 +1,7 @@
 ﻿Shader "SweetsKingdom/WhippedCoating"
 {
     Properties { _Coverage("Coverage", Range(0,1)) = 0
+        [HideInInspector] _CakeLight("Cake Light", Float) = 0
         [HideInInspector] _Flavor("Flavor", Float) = 0 }
     SubShader
     {
@@ -15,6 +16,7 @@
             CBUFFER_START(UnityPerMaterial)
                 float _Coverage;
                 float _Flavor;
+                float _CakeLight;
             CBUFFER_END
             struct Varyings { float4 pos:SV_POSITION; float3 local:TEXCOORD0; half3 normal:TEXCOORD1; float3 world:TEXCOORD2; };
             Varyings Vert(float3 p:POSITION, float3 n:NORMAL)
@@ -51,6 +53,7 @@
                     color += .085 * sauce * lit * lit;
                 }
                 color += .15 * pow(saturate(dot(n,normalize(sun.direction+GetWorldSpaceNormalizeViewDir(i.world)))),16);
+                color += _CakeLight * (.35 * color + half3(.09,.065,.035)) * saturate(.55 + n.y);
                 return half4(color * (.82+.18*smoothstep(0,.04,mask)),1);
             }
             ENDHLSL

@@ -47,6 +47,14 @@ namespace CatchAndDecorate
 
         public void SetCheckpoint(Pose spawn) => checkpoint = spawn;
 
+        internal void TakeLariatHit(int damage)
+        {
+            // The arm's contact edge limits repeat hits. Keep movement available to escape.
+            if (!isActiveAndEnabled || !Health.Hit(damage, 0, 0)) return;
+            flashTime = 0;
+            hud.Flash(true);
+        }
+
         public bool TakeDamage(int damage, Vector3 source)
         {
             if (!isActiveAndEnabled || !Health.Hit(damage, immunitySeconds, stunSeconds)) return false;
